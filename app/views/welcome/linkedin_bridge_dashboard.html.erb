@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <%= csrf_meta_tags %>
+  <title>Dashboard | X Followers to LinkedIn Connections</title>
+  <link rel="stylesheet" href="/linkedin-bridge-dashboard.css?v=4">
+  <script src="/linkedin-bridge-time.js" defer></script>
+  <script src="/linkedin-bridge-dashboard.js?v=7" defer></script>
+</head>
+<body data-signed-in="<%= dashboard_user.present? %>" data-can-import="false">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="<%= linkedin_bridge_path %>">X Followers to LinkedIn Connections</a>
+    <div class="account"><small>Self-hosted</small></div>
+  </header>
+  <div class="app-layout">
+  <aside class="sidebar">
+    <nav aria-label="Dashboard navigation">
+      <a class="nav-item active" href="#dashboard" data-view="dashboard" aria-current="page">👤 Dashboard</a>
+      <a class="nav-item" href="#schedule" data-view="schedule">📆 Invites</a>
+      <a class="nav-item" href="#account" data-view="account">⚙️ Account</a>
+    </nav>
+  </aside>
+  <div class="workspace">
+    <main id="main">
+      <section id="dashboard-view" class="view" aria-labelledby="audience-title">
+        <h1 id="audience-title">Dashboard</h1>
+        <p id="discovery-status" class="inline-status" role="status"></p>
+        <form id="add-profile-form" class="add-profile-form" hidden>
+          <label class="sr-only" for="new-linkedin-url">LinkedIn profile URL</label><input id="new-linkedin-url" name="linkedin_url" type="url" placeholder="LinkedIn profile URL" required>
+          <button class="button secondary" type="submit">Add to queue</button><button class="button secondary" type="button" id="import-research" hidden>Import researched profiles</button>
+        </form>
+        <p id="queue-status" class="inline-status" role="status"></p>
+        <div id="followers"></div>
+      </section>
+      <section id="schedule-view" class="view" hidden aria-labelledby="schedule-title">
+        <h1 id="schedule-title">Invite schedule</h1>
+
+        <div class="calendar-card"><div class="calendar-heading"><div><h2 id="calendar-month"></h2><div class="calendar-legend"><span class="legend-invite">Invites</span></div></div><div class="calendar-controls"><button type="button" id="previous-month" aria-label="Previous month">‹</button><button type="button" id="calendar-today">Today</button><button type="button" id="next-month" aria-label="Next month">›</button></div></div><div class="calendar-weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div class="calendar-grid" id="calendar-grid"></div></div>
+        <section class="settings-card"><h2>Upcoming invitations</h2><div id="upcoming-invites"></div></section>
+      </section>
+      <section id="account-view" class="view" hidden aria-labelledby="account-title">
+        <h1 id="account-title">Account</h1>
+        <form id="account-form" class="settings-card"><div class="settings-title"><h2>X account</h2><span class="platform-symbol">𝕏</span></div><label>X username<input name="username" value="" pattern="[A-Za-z0-9_]{1,15}" maxlength="15" required autocomplete="off"></label><button type="submit" class="button">Save username</button><p id="account-status" role="status"></p></form>
+        <section class="settings-card"><div class="settings-title"><h2>LinkedIn account</h2><span class="li-logo">in</span></div><span class="connection-state" id="connection-state">Not connected</span>
+          <ol class="extension-steps" id="extension-steps">
+            <li>Make sure you are logged into <a href="https://www.linkedin.com/feed/" target="_blank" rel="noopener noreferrer">LinkedIn</a> in this Chrome or Brave browser.</li>
+            <li><a href="/linkedin-bridge-extension.zip" id="download-extension">Download the extension</a> and install it.</li>
+            <li>Click <strong>Connect LinkedIn</strong> below.</li>
+          </ol>
+          <div class="connection-actions"><button type="button" class="button secondary" id="pair-extension">Connect LinkedIn</button><button type="button" class="button secondary" id="sending-toggle" hidden>Start sending</button><button type="button" class="button secondary" id="disconnect-extension" hidden>Disconnect</button><a class="button secondary" href="/login" id="bridge-sign-in" hidden>Sign in to connect</a></div>
+          <p id="connection-status" class="inline-status" role="status"></p></section>
+        <form id="schedule-form" class="settings-card schedule-settings">
+          <h2>Invite settings</h2>
+          <label>Invites per day<select name="rate"><option value="automatic" id="automatic-rate-option" selected>Automatic</option><option value="custom">Custom</option></select></label>
+          <label id="custom-rate-field" hidden>Daily limit<input name="daily" type="number" min="1" max="100" value="5" disabled></label>
+          <label>Timezone<select name="timezone" required><option value="UTC">UTC</option></select></label>
+          <label>Start time<input name="start" type="time" value="09:00" required></label>
+          <label>End time<input name="end" type="time" value="17:00" required></label>
+          <label class="checkbox-label"><input name="weekdays" type="checkbox" checked> Weekdays only</label>
+          <button class="button" type="submit">Save settings</button><p id="schedule-status" role="status"></p>
+        </form>
+      </section>
+
+    </main>
+  </div>
+  </div>
+  <dialog id="invite-dialog" aria-labelledby="invite-title">
+    <div class="dialog-top"><h2 id="invite-title">Connection invitation</h2><button id="close-invite" aria-label="Close invitation">✕</button></div>
+    <p id="invite-recipient" class="invite-recipient"></p>
+    <p id="invite-scheduled" class="invite-scheduled"></p>
+    <form id="invite-time-form" class="event-time-form"><label>Scheduled for<input type="datetime-local" name="scheduled" required></label><p id="invite-timezone" class="inline-status"></p><button class="button" type="submit">Save schedule</button><p id="invite-time-status" class="inline-status" role="status"></p></form>
+  </dialog>
+  <div class="sr-only" id="announcement" role="status"></div>
+</body>
+</html>

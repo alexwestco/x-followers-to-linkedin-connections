@@ -1,0 +1,32 @@
+x-app: &app
+  build: .
+  env_file: .env
+  environment:
+    RAILS_ENV: production
+    DATABASE_URL: postgres://audience:local-development-only@db:5432/audience_port
+  depends_on:
+    db:
+      condition: service_healthy
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: audience
+      POSTGRES_PASSWORD: local-development-only
+      POSTGRES_DB: audience_port
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U audience -d audience_port"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  web:
+    <<: *app
+    ports:
+      - "127.0.0.1:3000:3000"
+  worker:
+    <<: *app
+    command: ["bundle", "exec", "ruby", "bin/jobs"]
+volumes:
+  postgres:

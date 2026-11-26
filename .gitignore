@@ -1,0 +1,12 @@
+/.env
+/.env.*
+!/.env.example
+/config/master.key
+/config/credentials*
+/log/*
+/tmp/*
+/storage/*
+/vendor/bundle/
+**/node_modules/
+/public/*.zip
+.DS_Store

@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "X Followers to LinkedIn Connections",
+  "version": "0.3.1",
+  "description": "Port your X audience to LinkedIn by sending queued connection invitations. No posting.",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "alarms",
+    "storage",
+    "cookies"
+  ],
+  "host_permissions": [
+    "https://www.linkedin.com/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "background": {
+    "service_worker": "background.mjs",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "X Followers to LinkedIn Connections"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1/linkedin-bridge/dashboard*",
+        "http://localhost/linkedin-bridge/dashboard*"
+      ],
+      "js": [
+        "dashboard.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}
